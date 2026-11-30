@@ -2,7 +2,7 @@ import json
 from django.shortcuts import render
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_http_methods
 from django.shortcuts import get_object_or_404
 from django.db.models import Max
 from django.db import transaction
@@ -47,13 +47,15 @@ def purchase_order_form(request):
     context = {
         'title': 'Create New Purchase Order',
     }
-    return render(request, 'purchases/purchase_order_form.html', context)
+    return render(request, 'purchases/purchase_order_create.html', context)
 
 @csrf_exempt
-@require_POST
+@require_http_methods(["GET", "POST"])
 @transaction.atomic
 
 def create_purchase_order(request):
+    if request.method == 'GET':
+        return purchase_order_form(request)
 
     try:
         data = json.loads(request.body)

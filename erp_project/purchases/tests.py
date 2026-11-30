@@ -74,6 +74,12 @@ class PurchaseApiTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()['unit'], 'Piece')
 
+    def test_create_purchase_order_get_renders_form(self):
+        response = self.client.get('/purchases/create_order/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'purchases/purchase_order_create.html')
+
     def test_create_purchase_order_accepts_scalar_line_values(self):
         self.client.force_login(self.user)
         payload = {
