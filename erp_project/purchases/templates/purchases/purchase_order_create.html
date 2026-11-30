@@ -244,7 +244,7 @@
 
         addB.addEventListener('click', addLine);
 
-        form.addEventListener('submit', event => {
+        form.addEventListener('submit', async event => {
             event.preventDefault();
             const payload = serialize();
             const submitBtn = form.querySelector('button[type="submit"]');
@@ -254,7 +254,7 @@
 
             try {
                 const response = await fetch(URLS.create, {
-                    method: 'POST', headers: {'Content Type':'application/json','X-CSRFToken'},body: JSON.stringify(payload)
+                    method: 'POST', headers: {'Content Type':'application/json','X-CSRFToken':csrfToken},body: JSON.stringify(payload)
                 });
 
                 const data = await response.json();
