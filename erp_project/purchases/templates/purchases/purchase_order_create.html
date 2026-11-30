@@ -1,0 +1,304 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+<!-- {% block title %}Add New Purchase Order{% endblock %} -->
+{% if supplier %}Edit Purchase{% else %}Add New Purchase{% endif %}
+
+{% block content %}
+
+<h2 class="text-3xl font-bold text-gray-800 mb-6 border-gray-400 pb-2">Purchases</h2>
+
+<div class="max-w-xl mx-auto bg-white p-8 rounded-lg shadow-md mt-10">
+    <h2 class="text-2xl font-bold text-gray-800 mb-6 border-gray-400 pb-2">Create New Purchase:</h2>
+    <form method="post" class="space-y-6" onsubmit="return false;">
+            {% csrf_token %}
+
+            <h3 class="text-xl font-semibold text-gray-700 mb-4">Supplier selection:</h3>
+            <div class="flex items-center space-x-4 mb-4">
+                <label for="supplier" class="block text-gray-700 font-bold mb-2">Supplier:</label>
+                <div class="mt-1 w-2/3">
+                    <input type="text" id="supplier_search" placeholder="Enter supplier ID and press Enter..." class="w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                </div>
+                <div class="flex items-center space-x-4">
+                    <label for="estimates_delivery_date" class="block text-sm font-medium text-gray-700 w-1/3">Estimates Delivery Date:</label>
+                    <div class="mt-1 w-2/3">
+                        <input type="date" id="estimates_delivery_date" name="estimates_delivery_date" class="border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+                    </div>
+                </div>
+            </div>
+
+            <input type="hidden" name="supplier_pk" id="supplier_id_input">
+            <input type="hidden" name="default_currency" id="default_currency_input">
+
+            <hr class="my-6">
+
+            <h3 class="text-xl font-semibold text-gray-700 mb-4">Supplier Master Data</h3>
+            <div class="space-y-4" id="supplier_data_fields">
+                <div class="flex items-center space-x-4">
+                    <label class="block text-sm font-medium text-gray-700 w-1/3">Name:</label>
+                    <div class="mt-1 w-2/3">
+                        <input type="text" id="name_display" readonly  class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 cursor-not-allowed">
+                    </div>
+                </div>
+            
+                <div class="flex items-center space-x-4">
+                    <label class="block text-sm font-medium text-gray-700 w-1/3">Address:</label>
+                    <div class="mt-1 w-2/3">
+                        <input type="text" id="address_display" readonly class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 cursor-not-allowed">
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-4">
+                    <label class="block text-sm font-medium text-gray-700 w-1/3">City:</label>
+                    <div class="mt-1 w-2/3">
+                        <input type="text" id="city_display" readonly class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 cursor-not-allowed">
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-4">
+                    <label class="block text-sm font-medium text-gray-700 w-1/3">State/Province:</label>
+                    <div class="mt-1 w-2/3">
+                        <input type="text" id="state_province_display" readonly class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 cursor-not-allowed">
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-4">
+                    <label class="block text-sm font-medium text-gray-700 w-1/3">Country:</label>
+                    <div class="mt-1 w-2/3">
+                        <input type="text" id="country_display" readonly class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 cursor-not-allowed">
+                    </div>
+                </div>
+            </div>
+            
+            <hr class="my-6">
+
+            <h3 class="text-xl font-semibold text-gray-700 mb-4">Purchase Order Details</h3>
+
+            <hr class="my-6">
+            <h3 class="text-xl font-semibold text-gray-700 mb-4">Line Items</h3>
+
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">#</th>
+                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID Material</th>
+                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
+                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantity</th>
+                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Price</th>
+                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Currency</th>
+                        </tr>
+                    </thead>
+                    <tbody id="line_list_container" class="bg-white divide-y divide-gray-200">
+                        <!-- Line items will be dynamically added here -->
+
+                    </tbody>
+                </table>
+            </div>
+            <button type="button" id="add-item-btn" class="mt-4 bg-green-500 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-300 hover:bg-green-700">Add Item</button>
+            <hr class="my-6">
+            <div class="flex justify-end space-x-4 pt-6">
+                <a href="{% url 'purchases:purchase_order_form' %}" class="bg-gray-500 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-300 hover:bg-gray-400">Cancel</a>
+                 <button type="submit" class="bg-[#233b6e] text-white font-semibold py-2 px-6 rounded-lg transition-colors duration-300 hover:bg-[#1a2a5a]">Create Purchase Order</button>
+            </div>
+    </form>
+</div>
+
+{% endblock content %}
+{% block extra_js %}
+
+<script>
+    window.addEventListener('load', function() {
+        const D = document;
+        const form = D.querySelector('form');
+        const [searchI,dateI,currI,linesC,addB] = ['supplier_search','estimates_delivery_date','default_currency_input','line_list_container','add-item-btn'].map(id => D.getElementById(id));
+        const csrfToken = D.querySelector('[name=csrfmiddlewaretoken]').value;
+        let lineCount = 0;
+        const URLS = {supplier:'/api/suppliers/details/',material:'/purchases/api/material/details/',create:'/api/purchases/create_order/'};
+        const SUPPLIER_FIELDS = ['name','address','city','state_province','country'];
+
+        const fetchData = (url,name) => fetch(url, {method: 'GET',headers: {'X-Requested-With': 'XMLHttpRequest','X-CSRFToken': csrfToken}})
+            .then(r => { if(r.status === 4040) throw new Error(`${name} no encontrado.`); if (!r.ok) throw new Error(`Error ${r.status}.`); return r.json(); });
+        
+        const updateCurrencies = (curr) => {for(let i = 1; i <= lineCount; i++) { const input = D.getElementById(`currency_${i}`); if(c) c.value = curr || '';}};
+
+        const fillSupplier = (data, id) => {
+            D.getElementById('supplier_id_input').value = id || '';
+            SUPPLIER_FIELDS.forEach(f => { const el = 
+                D.getElementById(`${f}_display`); if(el) el.value = data[f] || ''; 
+            });
+            const curr = data.currency || '';
+            currI.value = curr;
+            updateCurrencies(curr);
+        };
+
+        const loadSupplier = (id) => {
+            if (!id) { alert('Introduce Supplier ID.'); fillSupplier({}, ''); return; }
+            fetchData(`${URLS.supplier}${id}/`, 'Supplier')
+                .then(data => fillSupplier(data, id))
+                .catch(error => { alert('Error: ${error.message}.'); fillSupplier({}, ''); });
+        };
+
+        const loadMaterial = (id, rowId) => {
+            if (!id) return; 
+            fetchData(`${URLS.material}${id}/`, 'Material')
+                .then(data => {
+                    D.getElementById(`description_${rowId}`).value = data.description || '';
+                    D.getElementById(`unit_${rowId}`).value = data.unit || '';
+                    D.getElementById(`currency_${rowId}`).value = currI.value || '';
+                })
+                .catch(error => { 
+                    alert('Error: ${error.message}.');
+                    ['description', 'unit', 'currency'].forEach(f =>  D.getElementById(` ${f}_${rowId}`).value = '');
+                });
+        };
+
+        const createRowHTML = (c,curr) => `
+                <td class="px-3 py-2 text-sm text-gray-500">${c}</td>
+                <td class="px-3 py-2"><input type="text" id="material_id_${c}" name="material_id_${c}" required class="w-24 px-2 py-1 border border-gray-300 rounded-md text-sm focus:ring-blue-500"></td>
+                <td class="px-3 py-2"><input type="text" id="description_${c}" name="description_${c}" required class="w-48 px-2 py-1 border border-gray-300 rounded-md text-sm bg-gray-100 cursor-not-allowed"></td>
+                <td class="px-3 py-2"><input type="number" id="quantity_${c}" name="quantity_${c}" required class="w-24 px-2 py-1 border border-gray-300 rounded-md text-sm focus:ring-blue-500 cursor-not-allowed"></td>
+                <td class="px-3 py-2"><input type="number" id="unit_${c}" name="unit_${c}" required class="w-48 px-2 py-1 border border-gray-300 rounded-md text-sm focus:ring-blue-500"></td>
+                <td class="px-3 py-2"><input type="number" id="price_${c}" name="price_${c}" required class="w-24 px-2 py-1 border border-gray-300 rounded-md text-sm focus:ring-blue-500"></td>
+                <td class="px-3 py-2"><input type="text" id="currency_${c}" name="currency_${c}" value="${curr || ''}" required class="w-48 px-3 py-2 border border-gray-300 rounded-md text-sm bg-gray-100 cursor-not-allowed"></td>
+                <td class="px-3 py-2"><button type="button" data-row-id="remove_${c}" class="remove-item-btn text-red-600 hover:text-red-900">Remove</button>Remove</button></td>
+                `
+        ;
+        
+        const addLine = () => {
+            lineCount++;
+            const newRow = D.createElement("tr");
+            newRow.id = `row_${lineCount}`;
+            newRow.innerHTML = createRowHTML(lineCount, currI.value);
+            linesC.appendChild(newRow);
+
+            const matI = D.getElementByIdID(`material_id_${lineCount}`);
+            matI.focus();
+            matI.addEventListener('keydown', e => {
+                if (e.key === 'Enter') {e.preventDefault(); loadMaterial(e.target.value.trim(), lineCount);}
+            });
+        };
+        
+        const serialize = () => {
+            const sId = D.getElementById('supplier_id_input').value;
+            const dDate = dateI.value;
+            if (!sId || !dDate) {
+                alert('Pending Supplier or Delivery Date.');
+                return null;
+            }
+
+            let isValid = true;
+            let activeLines = 0;
+            const lines = [];
+
+            for (let i = 1; i <= lineCount; i++) {
+                const row = D.getElementById(`row_${i}`);
+                if (row) {
+                    activeLines++;
+                    const [mId, desc, qty, unit, price, curr] = [
+                        D.getElementById(`material_id_${i}`).value,
+                        D.getElementById(`description_${i}`).value,
+                        parseFloat(D.getElementById(`quantity_${i}`).value),
+                        D.getElementById(`unit_${i}`).value,
+                        parseFloat(D.getElementById(`price_${i}`).value),
+                        D.getElementById(`currency_${i}`).value
+                    ];
+
+                    if (!mId || !desc || !Number.isFinite(qty) || qty <= 0 ||
+                        !unit || !Number.isFinite(price) || price <= 0 || !curr) {
+                        alert(`Line ${i}: Missing or incorrect information.`);
+                        isValid = false;
+                        break;
+                    }
+
+                    lines.push({
+                        position: activeLines,
+                        id_material: mId,
+                        quantity: qty,
+                        unit_material: unit,
+                        price: price,
+                        currency_supplier: curr
+                    });
+                }
+            }
+
+            if (!isValid) return null;
+            if (activeLines === 0) {
+                alert('Add at least one line item.');
+                return null;
+            }
+
+            return {
+                id_supplier: sId,
+                estimated_delivery_date: dDate,
+                lines
+            };
+        };
+
+        searchI.addEventListener('keydown', event => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                loadSupplier(searchI.value.trim());
+            }
+        });
+
+        addB.addEventListener('click', addLine);
+
+        form.addEventListener('submit', event => {
+            event.preventDefault();
+            const payload = serialize();
+            const submitBtn = form.querySelector('button[type="submit"]');
+
+            if (!payload) return;
+            submitBtn.disabled = true; submitBtn.textContent = 'Creating...';
+
+            try {
+                const response = await fetch(URLS.create, {
+                    method: 'POST', headers: {'Content Type':'application/json','X-CSRFToken'},body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+                if(response.ok && response.status == 201)
+                {
+                    alert('OK ${data.id_purchase_order} created successfully!!');
+                    window.location.href = dat.redirect_url || '/purchases/';} else {
+                        throw new Error(data.error || 'Error ${response.status}');
+                    }
+                } catch (error) {
+                    alert('Creation error: ${error.message}');
+                } finally {
+                    submitBtn.disabled = false; submitBtn.textContent = 'Create Purchase Order';
+                }
+            });
+            
+            if(addB)
+            {
+                addB.addEventListener('click', addLine); addLine();
+            }
+            linesC.addEventListener('click', e => {
+                if(e.target.classList.contains('remove-item-btn'))
+                D.getElementById('row_${e.target.dataset.rowId}').remove();
+            });
+            searchI.addEventListener('keydown', e => { if (e.key === 'Enter') {
+                e.preventDefault();
+                loadSupplier(searchI.value.trim());
+            }});
+
+            //fetch(URLS.create, {
+              //  method: 'POST',
+                //headers: {
+                  //  'Content-Type': 'application/json',
+                    //'X-CSRFToken': csrfToken,
+                    //'X-Requested-With': 'XMLHttpRequest'
+                //},
+                //body: JSON.stringify(payload)
+            //})
+              //  .then(response => {
+                //    if (!response.ok) throw new Error(`Error ${response.status}.`);
+                  //  return response.json();
+                //})
+                //.then(() => window.location.reload())
+                //.catch(error => alert(error.message));
+        //});
+    });
+</script>

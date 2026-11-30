@@ -16,9 +16,11 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
+from django.views.generic import RedirectView
 
 
 urlpatterns = [
+    path('', RedirectView.as_view(pattern_name='login', permanent=False), name='home'),
     path('admin/', admin.site.urls),
     path('', include('users.urls')),
     path('', include('core.urls')),
@@ -26,7 +28,7 @@ urlpatterns = [
     path('suppliers/', include('suppliers.urls')),
     path('customers/', include('customers.urls')),
     path('inventory/', include('inventory.urls')),
-    #path('purchases/', include('purchases.urls')),
+    path('purchases/', include('purchases.urls')),
     #path('sales/', include('sales.urls'))
     
 ]

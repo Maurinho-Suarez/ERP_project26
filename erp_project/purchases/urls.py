@@ -4,10 +4,8 @@ from . import views
 app_name = 'purchases'
 
 urlpatterns = [
-    path('', views.purchases_list, name='purchases_list'),
-    path('create/', views.purchase_create, name='purchase_create'),
-    path('edit/<int:pk>/', views.purchase_edit, name='purchase_edit'),
-    path('delete/<int:pk>/', views.purchase_delete, name='purchase_delete'),
-    path('bulk-create/', views.purchase_bulk_create, name='purchase_bulk_create'),
-    path('bulk/template/', views.download_template_purchases, name='download_template_purchases'),
+    path('create/', views.purchase_order_form, name='purchase_order_form'),
+    path('create_order/', views.create_purchase_order, name='create_purchase_order'),
+    path('api/supplier/details/<str:supplier_id>/', views.get_supplier_details, name='api_supplier_details'),
+    path('api/material/details/<str:material_id>/', views.get_material_details, name='api_material_details'),
 ]

@@ -1,3 +1,9 @@
 from django.test import TestCase
 
-# Create your tests here.
+
+class HomeRedirectTests(TestCase):
+    def test_root_redirects_to_login(self):
+        response = self.client.get('/')
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response['Location'], '/login/')
